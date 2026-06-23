@@ -1,0 +1,19 @@
+# Node
+node_modules/
+npm-debug.log*
+*.log
+
+# Python / FastAPI
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+
+# Databases & persisted data
+backend/*.sqlite
+backend/*.sqlite-journal
+data/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

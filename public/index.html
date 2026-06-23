@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether Duel ⚔️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stars"></div>
+
+  <!-- ============ AUTH (login / signup / guest) ============ -->
+  <section id="auth" class="screen active">
+    <div class="home-card">
+      <h1 class="logo">에테르<span>결투</span></h1>
+      <p class="tagline">로그인하고 랭킹전에 도전하세요</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">로그인</button>
+        <button class="auth-tab" data-tab="signup">회원가입</button>
+      </div>
+
+      <div id="loginForm" class="auth-form">
+        <label class="field"><span>아이디</span><input id="loginUser" maxlength="16" autocomplete="username" /></label>
+        <label class="field"><span>비밀번호</span><input id="loginPass" type="password" autocomplete="current-password" /></label>
+        <button id="loginBtn" class="btn primary block">로그인</button>
+      </div>
+
+      <div id="signupForm" class="auth-form" style="display:none">
+        <label class="field"><span>아이디 (2~16자 · 영문/숫자/한글)</span><input id="signupUser" maxlength="16" /></label>
+        <label class="field"><span>비밀번호 (4자 이상)</span><input id="signupPass" type="password" /></label>
+        <button id="signupBtn" class="btn primary block">회원가입</button>
+      </div>
+
+      <div class="auth-divider"><span>또는</span></div>
+
+      <label class="field"><span>게스트 닉네임</span><input id="guestName" maxlength="16" placeholder="비로그인으로 입장" autocomplete="off" /></label>
+      <button id="guestBtn" class="btn block">게스트로 입장 <span class="muted">(랭킹전 불가)</span></button>
+
+      <p id="authError" class="error"></p>
+    </div>
+    <footer class="credit">Aether Duel · 직접 만든 서버 멀티플레이</footer>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section id="home" class="screen">
+    <div class="home-card">
+      <div class="id-bar">
+        <div>
+          <div class="id-name" id="idName">-</div>
+          <div class="id-kr muted" id="idKr"></div>
+        </div>
+        <button id="logoutBtn" class="btn ghost small">로그아웃</button>
+      </div>
+
+      <h1 class="logo">에테르<span>결투</span></h1>
+
+      <div class="home-actions">
+        <button id="rankedQueueBtn" class="btn ranked">🏆 랭킹전 (자동 매칭)</button>
+        <button id="createBtn" class="btn primary">방 만들기</button>
+        <div class="join-row">
+          <input id="roomInput" maxlength="4" placeholder="방 코드" autocomplete="off" />
+          <button id="joinBtn" class="btn">참가</button>
+        </div>
+        <button id="tutorialBtn" class="btn lab">🎓 튜토리얼 (따라하며 배우기)</button>
+        <button id="trainBtn" class="btn lab">🧪 연구소 (훈련봇과 연습)</button>
+        <button id="albumBtn" class="btn ghost">📖 카드 도감</button>
+        <button id="rankBtn" class="btn ghost">🏆 랭킹</button>
+        <button id="helpBtn" class="btn ghost">❓ 게임 방법</button>
+      </div>
+      <p id="homeError" class="error"></p>
+
+      <details class="rules">
+        <summary>게임 방법 보기 (갓필드 규칙)</summary>
+        <ul>
+          <li>마지막 1명(팀전은 1팀)이 남을 때까지 싸웁니다. HP 40 · MP 10 · 돈 20으로 시작, 모두 최대 99.</li>
+          <li><b>공격</b>: 무기/마법 + 콤보 부품을 합쳐 대상을 공격합니다.</li>
+          <li><b>방어</b>: 방어구(막기)·반격·반사·튕김·무효·속성해제 또는 그대로 맞기.</li>
+          <li><b>속성</b>: 火↔水 · 木↔土, 光 방어구는 火/水/木/土를 모두 막음. 光 공격은 暗 방어구로만, 暗 공격은 막아도 피해가 통과하면 <b>즉사</b>!</li>
+          <li><b>마법</b>: 시전하면 📜기술로 습득되어 MP만 있으면 반복 시전 가능.</li>
+          <li><b>질병/상태이상</b>: 감기·발열·지옥·천국(악화), 안개·환각·먹구름. 약초·성수로 해제.</li>
+          <li><b>거래·행성</b>: 환전/구매/판매, 미스터리(행성) 현상, 지원자 소환, 절구/단말마/부활 등.</li>
+          <li><b>랭킹전</b>: 로그인 후 이용 가능. (10초 내 매칭 없으면 AI 봇과 대전)</li>
+        </ul>
+      </details>
+    </div>
+    <footer class="credit">Aether Duel · 직접 만든 서버 멀티플레이</footer>
+  </section>
+
+  <!-- ============ ROOM LOBBY ============ -->
+  <section id="lobby" class="screen">
+    <div class="lobby-card">
+      <div class="lobby-head">
+        <div>
+          <span class="muted">방 코드</span>
+          <h2 id="roomCode" class="room-code">----</h2>
+        </div>
+        <button id="copyCode" class="btn ghost small">코드 복사</button>
+      </div>
+      <p class="muted">친구에게 코드를 공유하면 같은 방에서 함께 플레이할 수 있어요.</p>
+
+      <ul id="memberList" class="member-list"></ul>
+
+      <label id="teamRow" class="ranked-row">
+        <input type="checkbox" id="teamCheck" />
+        <span>👥 팀전 (2팀으로 나눠 대결 · 같은 팀 공격 불가)</span>
+      </label>
+      <p class="muted small">비공개방은 랭킹전에 반영되지 않습니다. (랭킹은 홈의 자동 매칭만)</p>
+
+      <div class="lobby-actions">
+        <button id="readyBtn" class="btn">준비</button>
+        <button id="startBtn" class="btn primary">게임 시작</button>
+        <button id="leaveBtn" class="btn ghost">나가기</button>
+      </div>
+      <p id="lobbyHint" class="muted small"></p>
+    </div>
+  </section>
+
+  <!-- ============ GAME (GodField 스타일) ============ -->
+  <section id="game" class="screen">
+    <!-- 상단 바 -->
+    <div class="gf-top">
+      <button id="gameLeaveBtn" class="gf-top-btn back" title="나가기">←</button>
+      <span class="gf-top-mode" id="gfMode">훈련</span>
+      <span class="gf-top-title" id="gfTitle">G.F.</span>
+      <button id="albumTop" class="gf-top-btn engage" title="카드 도감">🔖 교전</button>
+    </div>
+
+    <div class="gf-stage">
+      <!-- 좌상단: 현재 차례 칸 + 낸 카드(명령) 박스 -->
+      <div id="cmderPill" class="cmder-pill"></div>
+      <div id="playedBox" class="played-box" style="display:none"></div>
+      <div id="combatBanner" class="combat-banner"></div>
+
+      <!-- 필드: 우측 플레이어 칸 + 중앙 컨트롤 -->
+      <div class="gf-field">
+        <div class="gf-center">
+          <div class="gf-controls-row">
+            <button id="prayBtn" class="gf-pray">기도하기</button>
+            <button id="miracleBtn" class="gf-miracle">✷ 일으킨 기적</button>
+          </div>
+          <div class="gf-gaugerow">
+            <div id="turnTimer" class="gf-gauge" style="display:none"></div>
+            <button id="bookBtn" class="gf-book" title="전투 기록 / 채팅">▤</button>
+          </div>
+          <div id="turnBanner" class="turn-banner"></div>
+        </div>
+        <div id="arena" class="arena"></div>
+      </div>
+
+      <!-- 행동 안내 / 손패 -->
+      <div id="actionBar" class="action-bar"></div>
+      <div id="hand" class="hand"></div>
+
+      <!-- 푸터 -->
+      <div class="gf-footer">
+        <span class="foot-name" id="footName"></span>
+        <span class="foot-vol" id="footVol">🔊 ▮▮▮▮▮▯▯</span>
+      </div>
+    </div>
+
+    <!-- 기록/채팅 서랍 -->
+    <aside class="side" id="sidePanel">
+      <div class="log-wrap">
+        <h3>전투 기록 <button id="logClose" class="btn ghost small">닫기</button></h3>
+        <div id="log" class="log"></div>
+      </div>
+      <div class="chat-wrap">
+        <div id="chat" class="chat"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" maxlength="200" placeholder="메시지…" autocomplete="off" />
+          <button class="btn small">전송</button>
+        </form>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Defense modal -->
+  <div id="defenseModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>⚠️ 공격받았습니다!</h2>
+      <p id="defenseInfo" class="defense-info"></p>
+      <div id="defenseCards" class="defense-cards"></div>
+      <button id="takeHitBtn" class="btn primary block">그대로 맞기</button>
+    </div>
+  </div>
+
+  <!-- Game over modal -->
+  <div id="overModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="overTitle">🏆</h2>
+      <p id="overText" class="defense-info"></p>
+      <p id="overRanked" class="ranked-line"></p>
+      <div class="modal-actions">
+        <button id="restartBtn" class="btn primary">다시 하기</button>
+        <button id="overLeaveBtn" class="btn ghost">나가기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card album / collection -->
+  <div id="albumModal" class="modal-backdrop">
+    <div class="modal album-modal">
+      <div class="album-head">
+        <h2>📖 카드 도감</h2>
+        <button id="albumClose" class="btn ghost small">닫기</button>
+      </div>
+      <p class="muted small">모든 카드 목록입니다. 카드에 마우스를 올리면 오른쪽 아래에 효과가 표시됩니다.</p>
+      <div id="albumGrid" class="album-grid"></div>
+    </div>
+  </div>
+
+  <!-- KR ranking table -->
+  <div id="rankModal" class="modal-backdrop">
+    <div class="modal rank-modal">
+      <div class="album-head">
+        <h2>🏆 KR 랭킹</h2>
+        <button id="rankClose" class="btn ghost small">닫기</button>
+      </div>
+      <div id="rankBody" class="rank-body"></div>
+    </div>
+  </div>
+
+  <!-- Exchange (환전) modal -->
+  <div id="exchangeModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>⚖️ 환전</h2>
+      <p class="defense-info">내 HP · MP · 돈을 원하는 대로 다시 나눕니다. 합계는 그대로여야 합니다. (HP는 최소 1, 각 최대 99)</p>
+      <p id="exTotal" class="muted"></p>
+      <div class="adjust-row">
+        <label>❤️ HP <input id="exHp" type="number" min="1" max="99" /></label>
+        <label>💧 MP <input id="exMp" type="number" min="0" max="99" /></label>
+        <label>🪙 돈 <input id="exYen" type="number" min="0" max="99" /></label>
+      </div>
+      <p id="exSum" class="muted"></p>
+      <div class="modal-actions">
+        <button id="exConfirm" class="btn primary">환전</button>
+        <button id="exCancel" class="btn ghost">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic confirm modal -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <h2 id="confirmTitle">확인</h2>
+      <p id="confirmText" class="defense-info"></p>
+      <div class="modal-actions">
+        <button id="confirmYes" class="btn primary">예</button>
+        <button id="confirmNo" class="btn ghost">아니오</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ranked matchmaking overlay -->
+  <div id="queueModal" class="modal-backdrop">
+    <div class="modal">
+      <h2>🏆 랭킹전 매칭 중…</h2>
+      <div class="spinner"></div>
+      <p id="queueText" class="defense-info">상대를 찾는 중입니다…</p>
+      <p class="muted small">10초 안에 상대가 없으면 AI 봇과 매칭됩니다.</p>
+      <button id="queueCancel" class="btn ghost">취소</button>
+    </div>
+  </div>
+
+  <!-- Tutorial coach -->
+  <div id="coach" class="coach" style="display:none">
+    <div class="coach-row">
+      <span class="coach-emoji">🎓</span>
+      <span id="coachText" class="coach-text"></span>
+    </div>
+    <div class="coach-actions">
+      <span id="coachHint" class="coach-hint"></span>
+      <button id="coachNext" class="btn small primary">다음 ▶</button>
+      <button id="coachSkip" class="btn ghost small">튜토리얼 종료</button>
+    </div>
+  </div>
+
+  <!-- In-game album / help buttons -->
+  <button id="albumFab" class="album-fab" title="카드 도감">📖</button>
+  <button id="helpFab" class="help-fab" title="게임 방법">❓</button>
+  <button id="soundFab" class="sound-fab" title="효과음 켜기/끄기">🔊</button>
+
+  <!-- How to play -->
+  <div id="helpModal" class="modal-backdrop">
+    <div class="modal help-modal">
+      <div class="album-head">
+        <h2>❓ 게임 방법</h2>
+        <button id="helpClose" class="btn ghost small">닫기</button>
+      </div>
+      <div class="help-body">
+        <section>
+          <h3>🎯 목표</h3>
+          <p>마지막까지 살아남으면 승리! 내 <b>❤️ HP가 0</b>이 되면 탈락합니다. (팀전은 한 팀만 남으면 승리)</p>
+        </section>
+
+        <section>
+          <h3>📊 내 자원</h3>
+          <ul class="help-list">
+            <li><b>❤️ HP</b> — 체력. 40으로 시작, 회복으로 최대 99까지.</li>
+            <li><b>💧 MP</b> — 마법 사용 비용. 10으로 시작 (마나 물약·정신 집중으로 회복).</li>
+            <li><b>🪙 돈</b> — 거래(구매·판매·환전)에 사용. 20으로 시작. 돈이 모자라면 돈→MP→HP 순으로 지불.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>🕹️ 내 차례에 하는 일</h3>
+          <ol class="help-list">
+            <li>손패에서 <b>카드를 클릭</b>하면 효과가 오른쪽 아래에 뜹니다.</li>
+            <li>공격·상태이상·구매·판매는 <b>대상을 클릭</b>, 나머지는 <b>✅ 사용하기</b>로 확정합니다.</li>
+            <li>무기를 고른 뒤 <b>콤보 부품</b>(강철 못·룬 등)을 클릭하면 공격력/속성을 합칠 수 있어요.</li>
+            <li>무기가 없을 때 <b>🙏 기도</b>로 차례를 넘길 수 있습니다.</li>
+          </ol>
+        </section>
+
+        <section>
+          <h3>🃏 카드 종류</h3>
+          <ul class="help-list two">
+            <li>⚔️ <b>무기</b> — 공격 (MP 불필요)</li>
+            <li>🔮 <b>마법</b> — 공격/회복 (💧MP 소모, 쓰면 📜기술로 습득)</li>
+            <li>➕ <b>콤보 부품</b> — 무기에 합쳐 공격↑·속성 부여·2배·광역화</li>
+            <li>🛡️ <b>방어구</b> — 막기·반격·반사·튕김·무효·속성해제</li>
+            <li>🧪 <b>잡화</b> — 회복·마나·돈·소환·미스터리·상태이상 등</li>
+            <li>💱 <b>거래</b> — 환전 · 구매 · 판매</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>📜 마법은 습득된다</h3>
+          <p>마법을 한 번 쓰면 손패에서 사라지는 대신 <b>기술</b>로 배웁니다. 손패 위 <b>📜 기술</b> 줄에서, MP만 있으면 언제든 다시 시전할 수 있어요.</p>
+        </section>
+
+        <section>
+          <h3>🔥 속성 상성 (공격을 무엇으로 막나)</h3>
+          <table class="elem-table">
+            <tr><td><span class="el-neutral">무</span> 무속성</td><td>어떤 방어구로도 막음</td></tr>
+            <tr><td><span class="el-fire">火</span> 화</td><td><span class="el-water">水</span> · <span class="el-light">光</span> 방어구</td></tr>
+            <tr><td><span class="el-water">水</span> 수</td><td><span class="el-fire">火</span> · <span class="el-light">光</span> 방어구</td></tr>
+            <tr><td><span class="el-wood">木</span> 목</td><td><span class="el-earth">土</span> · <span class="el-light">光</span> 방어구</td></tr>
+            <tr><td><span class="el-earth">土</span> 토</td><td><span class="el-wood">木</span> · <span class="el-light">光</span> 방어구</td></tr>
+            <tr><td><span class="el-light">光</span> 광</td><td><span class="el-dark">暗</span> 방어구로만 막음</td></tr>
+            <tr><td><span class="el-dark">暗</span> 암</td><td>막아도 피해가 통과하면 <b class="warn">즉사</b></td></tr>
+          </table>
+          <p class="muted small">💠 <span class="el-light">光</span> 방어구는 火·水·木·土를 모두 막습니다. 暗은 <b>속성 해제</b> 방어구로 무력화하거나 완전히 막아(피해 0) 살아남을 수 있어요. 카드 <b>테두리 색</b>이 속성입니다.</p>
+        </section>
+
+        <section>
+          <h3>🛡️ 공격받으면</h3>
+          <p>손패에서 <b>방어구를 골라</b> 막기·반격·반사·튕김·무효화하고, 아니면 <b>그대로 맞기</b>를 누릅니다. 거래(구매/판매)는 <b>수락</b>하거나 <b>반사</b>로 되돌릴 수 있고, 반사·튕김된 공격은 다시 응수할 수 있습니다.</p>
+        </section>
+
+        <section>
+          <h3>🦠 질병 · 상태이상</h3>
+          <ul class="help-list">
+            <li>🤧 감기(1) → 🥵 발열(2) → 👿 지옥(5): 매 차례 피해, 방치하면 악화. 😇 천국은 매 차례 회복(단 추가 상태이상 시 추락사).</li>
+            <li>🌫️ 안개(공격 빗나감) · 🌀 환각 · ☁️ 먹구름(회피 봉인).</li>
+            <li>🌿 치료 약초(가벼운 것) · 💦 성수(전부)로 해제합니다.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h3>🪄 지원자 · 행성 미스터리</h3>
+          <p>🪄 소환의 부적으로 <b>행성 지원자</b>(HP20)를 부르면 내 피해를 대신 흡수하고, 적 차례마다 30%로 공격합니다. 🎱 미스터리 상자는 화성~달의 무작위 <b>행성 현상</b>을 일으킵니다.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hover detail panel (bottom-right) -->
+  <div id="cardInfo" class="card-info"></div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>

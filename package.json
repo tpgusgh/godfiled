@@ -1,0 +1,15 @@
+{
+  "name": "aether-duel",
+  "version": "1.0.0",
+  "description": "Aether Duel - a real-time multiplayer turn-based card battle (GodField-inspired, original assets).",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}
